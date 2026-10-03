@@ -7,6 +7,7 @@ AddPackage iptables # Linux kernel packet control tool (using nft interface)
 AddPackage iwd # Internet Wireless Daemon
 AddPackage linux # The Linux kernel and modules
 AddPackage linux-firmware # Firmware files for Linux - Default set
+AddPackage sof-firmware # Sound Open Firmware
 AddPackage lvm2 # Logical Volume Manager 2 utilities
 AddPackage man-db # A utility for reading man pages
 AddPackage nano # Pico editor clone with enhancements

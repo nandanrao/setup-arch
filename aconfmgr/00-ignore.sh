@@ -35,6 +35,7 @@ IgnorePath '/usr/share/applications/mimeinfo.cache'
 IgnorePath '/usr/share/glib-2.0/schemas/gschemas.compiled'
 IgnorePath '/usr/share/icons/*/icon-theme.cache'
 IgnorePath '/usr/lib/python3*/site-packages/*/__pycache__/*'
+IgnorePath '/usr/share/vim/vimfiles/doc/tags'  # rebuilt by :helptags when vim plugins install
 IgnorePath '/opt/containerd/*'  # docker runtime state
 
 ### Installed outside pacman (documented in README, not tracked file-by-file)
@@ -62,12 +63,15 @@ IgnorePath '/etc/*.pacnew'
 IgnorePath '/etc/*.pacsave'
 IgnorePath '/etc/*.bak*'
 IgnorePath '/etc/*.backup'
+IgnorePath '/etc/*.orig'
 
 ### Per-machine identity: created by each install
 IgnorePath '/etc/machine-id'
 IgnorePath '/etc/fstab'
 IgnorePath '/etc/crypttab'
 IgnorePath '/etc/tpm2-tss/*'
+IgnorePath '/etc/lvm/archive/*'       # LVM metadata backups describe this disk only
+IgnorePath '/etc/lvm/backup/*'
 
 ### Secrets: never in git; restored from borg's copy of /etc
 IgnorePath '/etc/shadow*'
