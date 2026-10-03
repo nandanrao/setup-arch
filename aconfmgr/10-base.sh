@@ -26,7 +26,7 @@ CreateLink /etc/localtime ../usr/share/zoneinfo/America/New_York
 CopyFile /etc/mkinitcpio.conf
 CopyFile /etc/pacman.conf
 CopyFile /etc/pacman.d/mirrorlist
-CopyFile /etc/sudoers
+CopyFile /etc/sudoers 440
 CreateLink /etc/systemd/system/autovt@.service /usr/lib/systemd/system/getty@.service
 CreateLink /etc/systemd/system/dbus-org.freedesktop.nm-dispatcher.service /usr/lib/systemd/system/NetworkManager-dispatcher.service
 CreateLink /etc/systemd/system/dbus-org.freedesktop.timesync1.service /usr/lib/systemd/system/systemd-timesyncd.service
