@@ -10,9 +10,14 @@ AddPackage dmidecode # Desktop Management Interface table related utilities
 AddPackage ex-vi-compat # The ex and vi commands based on vim's compatibility modes
 AddPackage exfatprogs # exFAT filesystem userspace utilities for the Linux Kernel exfat driver
 AddPackage fd # Simple, fast and user-friendly alternative to find
+AddPackage fzf # Command-line fuzzy finder
 AddPackage glow # Command-line markdown renderer
 AddPackage htop # Interactive process viewer
 AddPackage nnn # The fastest terminal file manager ever written.
+AddPackage yazi # Blazing fast terminal file manager written in Rust, based on async I/O
+AddPackage ffmpegthumbnailer # Video thumbnails for yazi previews
+AddPackage jq # JSON processor (yazi previews, scripts)
+AddPackage atuin # Magical shell history
 AddPackage ripgrep # A search tool that combines the usability of ag with the raw speed of grep
 AddPackage rsync # A fast and versatile file copying tool for remote and local files
 AddPackage smartmontools # Control and monitor S.M.A.R.T. enabled ATA and SCSI Hard Drives
