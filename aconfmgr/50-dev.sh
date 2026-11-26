@@ -61,3 +61,9 @@ CopyFile /etc/makepkg.conf.d/rust.conf
 AddPackage cmake # A cross-platform open-source make system
 AddPackage python-setuptools # Easily download, build, install, upgrade, and uninstall Python packages
 AddPackage --foreign openssl-1.1 # Legacy OpenSSL; needed by pyenv Pythons 3.9.13 and 2.7.18 (ssl/hashlib modules)
+
+# Emacs language tooling (see ~/.emacs.d/modules/languages.el, editing.el)
+AddPackage enchant # Spellchecking library; jinx compiles its module against it
+AddPackage ruff # Python formatter (Emacs runs `ruff format` on save)
+AddPackage typescript-language-server # LSP for TypeScript/TSX (eglot)
+AddPackage --foreign basedpyright # Python LSP (eglot); not in the official repos
