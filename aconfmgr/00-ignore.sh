@@ -57,6 +57,8 @@ IgnorePath '/etc/os-release'
 IgnorePath '/etc/mtab'
 IgnorePath '/etc/adjtime'
 IgnorePath '/etc/resolv.conf'        # written by NetworkManager / tailscale / mullvad
+IgnorePath '/etc/texmf/web2c/updmap.cfg'  # rebuilt by texlive's pacman hooks (updmap-sys)
+IgnorePath '/etc/texmf/web2c/fmtutil.cnf'  # rebuilt by texlive's pacman hooks (fmtutil-sys)
 
 # Leftovers from upgrades and hand edits. Merge .pacnew with `pacdiff`, not here.
 IgnorePath '/etc/*.pacnew'

@@ -66,4 +66,4 @@ AddPackage --foreign openssl-1.1 # Legacy OpenSSL; needed by pyenv Pythons 3.9.1
 AddPackage enchant # Spellchecking library; jinx compiles its module against it
 AddPackage ruff # Python formatter (Emacs runs `ruff format` on save)
 AddPackage typescript-language-server # LSP for TypeScript/TSX (eglot)
-AddPackage --foreign basedpyright # Python LSP (eglot); not in the official repos
+AddPackage --foreign basedpyright-bin # Python LSP (eglot); prebuilt, not in the official repos
