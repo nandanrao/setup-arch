@@ -1,0 +1,26 @@
+#!/bin/sh
+# After hibernation the Synaptics i2c-hid touchpad (SYNA8022) sometimes comes
+# back in plain mouse mode: the pointer moves, but taps, clicks and
+# multi-touch gestures are dead. Unbinding and rebinding i2c_hid_acpi makes
+# hid-multitouch re-probe it and switch it back to touchpad mode
+# (2026-11-10).
+#
+# Only after waking from hibernation: SYSTEMD_SLEEP_ACTION is "hibernate" for
+# both a plain hibernate and the second phase of suspend-then-hibernate, and
+# "suspend" for ordinary suspends, which haven't shown the problem.
+dev=i2c-SYNA8022:00
+drv=/sys/bus/i2c/drivers/i2c_hid_acpi
+
+[ "$1" = post ] || exit 0
+case "${SYSTEMD_SLEEP_ACTION:-$2}" in
+    hibernate|hybrid-sleep) ;;
+    *) exit 0 ;;
+esac
+# Another machine (e.g. a rebuild) may not have this touchpad.
+[ -e "$drv/$dev" ] || exit 0
+
+logger -t touchpad-rebind "rebinding $dev after $2 (action=${SYSTEMD_SLEEP_ACTION:-})"
+echo "$dev" > "$drv/unbind"
+sleep 1
+echo "$dev" > "$drv/bind"
+exit 0

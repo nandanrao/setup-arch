@@ -19,6 +19,7 @@ AddPackage transmission-cli # Fast, easy, and free BitTorrent client (CLI tools,
 AddPackage vlc # Free and open source cross-platform multimedia player and framework
 AddPackage zathura # Minimalistic document viewer
 AddPackage zathura-pdf-mupdf # PDF support for Zathura (MuPDF backend) (Supports PDF, ePub, and OpenXPS)
+AddPackage --foreign configuradorfnmt # FNMT certificate tool (Spanish digital certificate)
 AddPackage --foreign corefm # A lightwight filemanager from the C Suite
 AddPackage --foreign dropbox # A free service that lets you bring your photos, docs, and videos anywhere and share them easily.
 AddPackage --foreign dropbox-cli # Command line interface for Dropbox
@@ -28,7 +29,6 @@ AddPackage --foreign lector # Qt based ebook reader with support for PDF, epub, 
 AddPackage --foreign mendeleydesktop-bundled  # legacy Mendeley Desktop; still in use (2026-09). Discontinued upstream, may stop working.
 AddPackage --foreign nomacs # A Qt image viewer
 AddPackage --foreign piper-tts-bin # A fast, local neural text to speech system
-AddPackage --foreign slack-desktop # Slack Desktop (Beta) for Linux
 AddPackage --foreign spotify # A proprietary music streaming service
 AddPackage whisper-cpp # Port of OpenAI's Whisper model in C/C++
 AddPackage --foreign zoom # Video Conferencing and Web Conferencing Service

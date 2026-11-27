@@ -8,6 +8,82 @@ The laptop ran out of battery and powered off instead of hibernating, losing a
 
     Sep 02 13:27:46 systemd-logind[685]: The system will power off now!
 
+## Second incident (2026-10-10): a wedged driver vetoes sleep
+
+The battery ran flat with no shutdown at all; the journal just stops at 17:07.
+Hibernation itself was available this time. At 11:03 the Intel Bluetooth
+driver wedged:
+
+    Bluetooth: hci0: Timeout (200 ms) on alive interrupt for D2 entry, retry count 2
+
+and from then on `btintel_pcie` returned -EBUSY from every suspend/freeze
+callback, so **every** sleep failed ("Failed to put system to sleep. System
+resumed again: Device or resource busy") -- 669 times, every 30s with the lid
+closed. UPower's critical action did fire at 13:48 and failed the same way:
+
+    btintel_pcie 0000:00:14.7: PM: failed to freeze async: error -16
+
+UPower fires `CriticalPowerAction` **once** and never retries, so the machine
+ran on until it died.
+
+Fix: `/usr/lib/systemd/system-sleep/btintel-pcie` unloads the module before
+any sleep and reloads it after (Bluetooth devices reconnect on resume).
+Check for recurrence with:
+
+    journalctl -b0 | grep -E 'failed to (suspend|freeze)'
+
+The same day the UPower thresholds (set for an older laptop with a much worse
+battery) were lowered to 15/8/5% (low/critical/action).
+
+## Third incident (2026-10-16): the fix raced itself, hibernation hung
+
+Lid closed overnight; at 01:44 the 60-min suspend phase ended and hibernation
+began. The journal stops at `PM: hibernation: hibernation entry`, the next boot
+found no image (`PM: Image not found`), and the machine had to be hard reset.
+No battery or resume-device problem: the image was simply never written.
+
+suspend-then-hibernate runs the sleep hooks *between* its phases: `post`
+(reload `btintel_pcie`) then, 5 s later, `pre` (unload it) before the
+hibernate. The unload interrupted the firmware download every time:
+
+    Bluetooth: hci0: Failed to send firmware data (-110)
+    Bluetooth: hci0: Failed to enable hardware: -62
+
+7 of 7 suspend->hibernate transitions on boot -1 showed this; all 40 ordinary
+wakes loaded firmware cleanly. Six of those hibernations survived with the
+controller half-initialised; the seventh hung. The exact hang point is
+unrecorded (journald is frozen by then), but this was the only device erroring.
+
+Root cause (upstream, not yet released): the controller can miss the "alive"
+interrupt on a D-state change (an Intel-acknowledged hardware bug), and the
+driver's fallback check reads a cache only the IRQ handler updates, so it
+always fails and returns -EBUSY. 7.2's S4 path also FLRs the device in
+`.thaw`, leaving it without firmware before `.poweroff`. Fixed by four
+bluetooth-next commits applied 2026-10-14 (12997a385f71, 2926eb396711,
+4f6ead67b93b, f2cee6e2aa35; kernel bugzilla 221481). Don't use linux-lts
+6.18 as an escape: it returns -EBUSY after a single timeout with no retry.
+
+Fix: within suspend-then-hibernate the hook no longer reloads the module, so
+it stays unloaded across both phases; `btintel-pcie-reload.service` (wanted by
+`suspend-then-hibernate.target`) reloads it once when the whole operation has
+finished. The hook logs each call with tag `btintel-pcie-hook`. Check with:
+
+    journalctl -b0 -t btintel-pcie-hook
+    journalctl -b0 -u btintel-pcie-reload
+    journalctl -b0 -k | grep -E 'Failed to enable hardware|Firmware loaded in'
+
+Remove the hook and the service once those commits reach the running kernel.
+
+**Recurred 2026-10-21 23:14 and 2026-10-28 19:07** -- identical signature,
+BT firmware failure 5.1-5.2 s before `hibernation entry` -- because the fix
+was never applied: an `acm save` on 2026-10-22, run before `acm apply`,
+copied the old live hook back over the repo copy and wrote `RemoveFile` lines
+for the reload service into 99-unsorted.sh. Tally by then: 3 hangs in 19
+suspend->hibernate transitions, all preceded by the race; the one plain
+`hibernate` without it (2026-10-23) resumed fine. Lesson: after editing
+files in the repo, `acm apply` first; `acm save` treats the live system as
+the source of truth and silently reverts the repo.
+
 ## Mechanism
 
 systemd refuses hibernation unless

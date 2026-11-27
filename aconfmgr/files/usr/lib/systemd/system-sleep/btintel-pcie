@@ -1,0 +1,27 @@
+#!/bin/sh
+# btintel_pcie can wedge ("Timeout on alive interrupt for D2 entry") and then
+# fails every suspend and hibernate with -EBUSY until reboot -- including
+# UPower's critical-battery hibernate. Unload it before sleep and reload it
+# after. See hibernation.md (2026-10-10).
+#
+# suspend-then-hibernate runs these hooks around each of its phases, so a
+# post-suspend reload was followed seconds later by a pre-hibernate unload.
+# That cut the firmware download short every time and sent the controller into
+# hibernation half-initialised; such hibernations hung on 2026-10-16, -21 and
+# -28. So within suspend-then-hibernate, never reload here: the module stays
+# out for the whole operation, and btintel-pcie-reload.service reloads it once,
+# after suspend-then-hibernate.target completes, whichever phase we woke from.
+#
+# Upstream fixes the underlying driver bugs in four bluetooth-next commits
+# (2026-10-14); drop this hook once they reach the running kernel.
+logger -t btintel-pcie-hook "$1 $2 action=${SYSTEMD_SLEEP_ACTION:-}"
+case "$1" in
+    pre)
+        # No-op if already unloaded (the hibernate phase of s-t-h).
+        timeout 10 modprobe -r btintel_pcie
+        ;;
+    post)
+        [ "$2" = suspend-then-hibernate ] || modprobe btintel_pcie
+        ;;
+esac
+exit 0

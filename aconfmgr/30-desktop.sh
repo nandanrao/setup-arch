@@ -16,13 +16,16 @@ AddPackage pango # A library for layout and rendering of text
 AddPackage pavucontrol # PulseAudio Volume Control
 AddPackage pipewire-alsa # Low-latency audio/video router and processor - ALSA configuration
 AddPackage pipewire-pulse # Low-latency audio/video router and processor - PulseAudio replacement
+AddPackage rtkit # Realtime scheduling for PipeWire; only an optional dep, so acm prunes it as an orphan unless listed
 AddPackage rofi # A window switcher, application launcher and dmenu replacement
 AddPackage slurp # Select a region in a Wayland compositor
 AddPackage swappy # A Wayland native snapshot editing tool
 AddPackage sway # Tiling Wayland compositor and replacement for the i3 window manager
 AddPackage swayidle # Idle management daemon for Wayland
 AddPackage swaylock # Screen locker for Wayland
+AddPackage mako # Lightweight Wayland notification daemon
 AddPackage udiskie # Removable disk automounter using udisks
+AddPackage wiremix # A simple TUI audio mixer for PipeWire
 AddPackage udisks2 # Daemon, tools and libraries to access and manipulate disks, storage devices and technologies
 AddPackage waybar # Highly customizable Wayland bar for Sway and Wlroots based compositors
 AddPackage wl-clipboard # Command-line copy/paste utilities for Wayland

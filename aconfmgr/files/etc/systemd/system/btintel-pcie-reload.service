@@ -1,0 +1,14 @@
+# Reload btintel_pcie once suspend-then-hibernate has fully finished. The
+# system-sleep hook deliberately leaves the module unloaded across both phases
+# of that operation -- see /usr/lib/systemd/system-sleep/btintel-pcie and
+# hibernation.md (2026-10-16).
+[Unit]
+Description=Reload Intel PCIe Bluetooth after suspend-then-hibernate
+After=suspend-then-hibernate.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/modprobe btintel_pcie
+
+[Install]
+WantedBy=suspend-then-hibernate.target

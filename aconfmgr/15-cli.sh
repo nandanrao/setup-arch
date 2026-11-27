@@ -5,6 +5,7 @@ AddPackage apfsprogs # Experimental APFS tools for linux
 AddPackage bc # An arbitrary precision calculator language
 AddPackage catimg # Print images in a terminal with 256 colors support
 AddPackage ddrescue # GNU data recovery tool
+AddPackage direnv # Per-directory environment variables (.envrc)
 AddPackage dialog # A tool to display dialog boxes from shell scripts
 AddPackage dmidecode # Desktop Management Interface table related utilities
 AddPackage ex-vi-compat # The ex and vi commands based on vim's compatibility modes

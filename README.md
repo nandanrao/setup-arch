@@ -192,9 +192,16 @@ reboot
   encrypted in the login keyring, which opens with nandan's login password.
   If you chose a different password at install, the first app to need it asks
   for the **old** one.
-- **TeX Live**: installed by hand, see `tex.sh`.
-- **Node**: `~/.nvm` isn't backed up. `nvm install --lts`, then
-  `npm install -g @marp-team/marp-cli typescript typescript-language-server`.
+- **Emacs**: config is `~/.emacs.d` (from borg; also github.com/nandanrao/emacs).
+  The first start downloads its packages, which takes a few minutes. Its
+  language servers, ruff and TeX Live come from aconfmgr (`50-dev.sh`, `80-tex.sh`).
+- **Node**: `~/.nvm` isn't backed up. `nvm install --lts`,
+  `nvm alias default 'lts/*'` (`.zshrc` runs `nvm use default`; without the
+  alias you silently get pacman's node, which has no npm), then
+  `npm install -g @marp-team/marp-cli`
+  and `SHARP_IGNORE_GLOBAL_LIBVIPS=1 npm install -g netlify-cli` (without the
+  env var, sharp sees pacman's libvips and tries to compile against it, which
+  fails).
 
 
 ## 5. Check it worked
