@@ -1,0 +1,98 @@
+#!/usr/bin/env bash
+# User-side half of the borg failure notifier. Runs as nandan, inside sway.
+#
+# Two modes:
+#
+#   borg-failure-replay --show <epoch>
+#       Draw the alert for one specific failure and mark it seen. Called by
+#       /usr/local/bin/borg-failure-notify (as root -> handed to the user
+#       manager via systemd-run --user) at the moment the failure happens.
+#
+#   borg-failure-replay
+#       Catch-up mode. Called from ~/.config/sway/config on every sway start.
+#       If failures were recorded while nobody was logged in -- Linger=no, so
+#       user@1000.service is not even running then -- this is what surfaces
+#       them instead of letting them rot in the log.
+#
+# There is no notification daemon on this machine (no mako/dunst/fnott/swaync,
+# and org.freedesktop.Notifications is not even D-Bus activatable), so
+# notify-send would fail with ServiceUnknown. swaynag ships with sway, talks
+# straight to the compositor, and stays on screen until dismissed -- which is
+# the right behaviour for "your backups have stopped working" anyway.
+
+set -euo pipefail
+
+LOGFILE=/var/log/borg-failures.log
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/borg-notify"
+SEEN="$STATE_DIR/last-seen"
+TERM_EMU=/usr/bin/alacritty
+
+mkdir -p "$STATE_DIR"
+
+nag() {
+    # $1 = one-line summary
+    local msg="$1"
+    exec swaynag \
+        -t error \
+        -e top \
+        -y overlay \
+        -m "$msg" \
+        -s "Dismiss" \
+        -Z "Show journal" "$TERM_EMU -e journalctl -u borg.service -n 300 --no-pager" \
+        -Z "Show failure log" "$TERM_EMU -e less +G $LOGFILE"
+}
+
+mark_seen() { printf '%s\n' "$1" > "$SEEN"; }
+
+last_seen() {
+    local v=""
+    [ -r "$SEEN" ] && v=$(head -n1 "$SEEN" 2>/dev/null || true)
+    # Treat a missing, empty or corrupt marker as "seen nothing", which errs
+    # towards nagging rather than towards silently swallowing a failure.
+    case "$v" in
+        ''|*[!0-9]*) echo 0 ;;
+        *)           echo "$v" ;;
+    esac
+}
+
+# Pull the record with the given epoch out of the log (field 1), for the
+# summary line. Falls back to a generic message if the log is unreadable.
+describe() {
+    local epoch="$1" line
+    line=$(awk -F'\t' -v e="$epoch" '$1 == e {print; exit}' "$LOGFILE" 2>/dev/null || true)
+    if [ -n "$line" ]; then
+        printf 'borg backup FAILED at %s  (%s)\n' \
+            "$(printf '%s' "$line" | cut -f2)" \
+            "$(printf '%s' "$line" | cut -f3-5 | tr '\t' ' ')"
+    else
+        printf 'borg backup FAILED (see journalctl -u borg.service)\n'
+    fi
+}
+
+case "${1:-}" in
+    --show)
+        epoch="${2:?--show needs an epoch}"
+        mark_seen "$epoch"
+        nag "$(describe "$epoch")"
+        ;;
+    "")
+        # Catch-up. Nothing to do if the log is missing or unreadable.
+        [ -r "$LOGFILE" ] || exit 0
+        newest=$(awk -F'\t' '$1 ~ /^[0-9]+$/ {e=$1} END {print e+0}' "$LOGFILE")
+        [ "$newest" -gt 0 ] || exit 0
+        seen=$(last_seen)
+        [ "$newest" -gt "$seen" ] || exit 0
+
+        missed=$(awk -F'\t' -v s="$seen" '$1 ~ /^[0-9]+$/ && $1+0 > s' "$LOGFILE" | wc -l)
+        mark_seen "$newest"
+        if [ "$missed" -gt 1 ]; then
+            nag "$(describe "$newest")  --  and $((missed - 1)) earlier failure(s) while you were away"
+        else
+            nag "$(describe "$newest")  --  while you were away"
+        fi
+        ;;
+    *)
+        echo "usage: $0 [--show <epoch>]" >&2
+        exit 2
+        ;;
+esac

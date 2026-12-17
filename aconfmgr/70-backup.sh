@@ -11,5 +11,6 @@ CopyFile /etc/systemd/system/borg.timer
 CreateLink /etc/systemd/system/timers.target.wants/borg-check.timer /etc/systemd/system/borg-check.timer
 CreateLink /etc/systemd/system/timers.target.wants/borg.timer /etc/systemd/system/borg.timer
 CopyFile /usr/local/bin/borg-failure-notify 755
+CopyFile /usr/local/bin/borg-failure-replay 755
 CopyFile /usr/local/sbin/borg-backup.sh 755
 CopyFile /usr/local/sbin/borg-check.sh 755

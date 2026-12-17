@@ -17,7 +17,7 @@
 #   2. Best-effort live alert into nandan's sway session, if one exists.
 #
 # Step 2 is best-effort by design: if it fails, the record from step 1 is
-# replayed by borg-failure-replay.sh the next time sway starts.
+# replayed by borg-failure-replay the next time sway starts.
 #
 # Usage: borg-failure-notify <failed-unit-name>
 
@@ -26,7 +26,7 @@ set -euo pipefail
 TARGET_USER=nandan
 TARGET_UID=1000
 LOGFILE=/var/log/borg-failures.log
-REPLAY=/home/nandan/scripts/borg-failure-replay.sh
+REPLAY=/usr/local/bin/borg-failure-replay
 
 UNIT="${1:-borg.service}"
 XRD="/run/user/${TARGET_UID}"
@@ -38,7 +38,7 @@ WHEN=$(date -Iseconds)
 RESULT=$(systemctl show "$UNIT" -p Result --value 2>/dev/null || echo unknown)
 STATUS=$(systemctl show "$UNIT" -p ExecMainStatus --value 2>/dev/null || echo '?')
 
-# Tab-separated, one line per failure. borg-failure-replay.sh parses field 1.
+# Tab-separated, one line per failure. borg-failure-replay parses field 1.
 printf '%s\t%s\t%s\tresult=%s\texit=%s\n' \
     "$EPOCH" "$WHEN" "$UNIT" "$RESULT" "$STATUS" >> "$LOGFILE"
 chmod 0644 "$LOGFILE" 2>/dev/null || true
